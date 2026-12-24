@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Parry Trainer for bbport: the game side. Called by patches.py when the Cheats toggle is on (offline, game 01.09).
+"""Parry Visualizer for bbport: the game side. Called by patches.py when the Cheats toggle is on (offline, game 01.09).
 
 The game puts SpEffect 50 ("can be broken by a gunshot") on an enemy while its attack can be parried by a shot. The
 function that adds effects to a character, 0x17E28D0 (esi = the effect, rdx = the character), gets a small hook: for
@@ -38,7 +38,7 @@ def code_writes():
     data += ADD_EFFECT_BYTES                                       # original: what the hook replaced
     rip('e9', ADD_EFFECT_BACK)
     if CODE + len(data) > END:
-        raise ValueError('Parry Trainer: the code does not fit')
+        raise ValueError('Parry Visualizer: the code does not fit')
     hook = b'\xe9' + struct.pack('<i', CODE - (ADD_EFFECT + 5)) + b'\x90'
     return [(MARKER, MARKER_BYTES), (CODE, bytes(data)), (ADD_EFFECT, hook)]
 
@@ -46,9 +46,9 @@ def code_writes():
 def check_original(image_bytes, writes=()):
     """image_bytes(start, end): the clean program's bytes; writes: the patches already chosen (none may touch ours)."""
     if image_bytes(ADD_EFFECT, ADD_EFFECT_BACK) != ADD_EFFECT_BYTES:
-        raise ValueError('Parry Trainer: this game version is not the one it was made for')
+        raise ValueError('Parry Visualizer: this game version is not the one it was made for')
     if any(image_bytes(MARKER, END)):
-        raise ValueError('Parry Trainer: its space in the program is not free')
+        raise ValueError('Parry Visualizer: its space in the program is not free')
     for start, end in ((ADD_EFFECT, ADD_EFFECT_BACK), (MARKER, END), (SEQ, RING + 32)):
         if any(offset < end and start < offset + len(data) for offset, data in writes):
-            raise ValueError('Parry Trainer: another patch uses the same place')
+            raise ValueError('Parry Visualizer: another patch uses the same place')

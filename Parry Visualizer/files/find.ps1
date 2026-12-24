@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Parry Trainer for bbport: looks for the bbport folder, for Install.cmd / Uninstall.cmd. Writes "number|folder" lines to $Out.
+# Parry Visualizer for bbport: looks for the bbport folder, for Install.cmd / Uninstall.cmd. Writes "number|folder" lines to $Out.
 # Only folder names are looked at. Nothing is opened, changed or sent.
 param([string]$Out, [double]$Seconds = 20)
 $skip = 'windows','windows.old','programdata','appdata','$recycle.bin','system volume information','recovery','perflogs','msocache','winsxs','node_modules','.git','__pycache__','dvdroot_ps4','sce_sys'

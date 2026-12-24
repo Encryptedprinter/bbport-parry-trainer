@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Parry Trainer: a gem over the enemy you are locked on to. Orange-red: a shot would not parry now. Blue-green: it would.
+// Parry Visualizer: a gem over the enemy you are locked on to. Orange-red: a shot would not parry now. Blue-green: it would.
 // parry_trainer.addon64 sets ParryState = (screen x, y, state): state 0 = no gem, 1 = orange-red, 2 = blue-green.
 
 uniform float3 ParryState < ui_label = "Set by the add-on"; ui_type = "drag"; ui_min = 0.0; ui_max = 2.0; > = float3(0.0, 0.0, 0.0);
@@ -81,7 +81,7 @@ float4 PT_PS(float4 position : SV_Position, float2 uv : TEXCOORD) : SV_Target
     return c;
 }
 
-technique ParryTrainer < ui_label = "Parry Trainer"; >
+technique ParryTrainer < ui_label = "Parry Visualizer"; >
 {
     pass { VertexShader = PT_VS; PixelShader = PT_PS; }
 }

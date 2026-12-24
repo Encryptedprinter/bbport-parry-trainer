@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Parry Trainer for bbport: installer. Run by Install.cmd / Uninstall.cmd through bbport's own Bloodborne.exe:
+"""Parry Visualizer for bbport: installer. Run by Install.cmd / Uninstall.cmd through bbport's own Bloodborne.exe:
     Bloodborne.exe --script install.py install|uninstall|check BBPORT_FOLDER LOG_FILE
 install: copies one script into scripts\\ and the folder parry_trainer, adds a marked block to run.py and to
 scripts\\patches.py, and adds one line to the launcher's Cheats list (inside Bloodborne.exe, edited here on this PC;
@@ -19,17 +19,18 @@ import zlib
 from pathlib import Path
 
 KEY = 'cheat_parry_trainer'
-LABEL = ('Parry Trainer (silent gem over the enemy)', 'Тренер парирования (беззвучный кристалл над врагом)')
+LABEL = ('Parry Visualizer (silent gem over the enemy)', 'Визуализатор парирования (беззвучный кристалл над врагом)')
 BACKUP = 'parry-trainer-backup'
 SCRIPTS = ('parry_trainer.py',)
 FOLDER = 'parry_trainer'                       # ReShade, our add-on and the shader; used by this game only
 LISTED = ('run.py', 'scripts/patches.py')      # bbport's files that get a marked block
+# Until 2026-12-24 this mod was called Parry Trainer. File, setting and marker names stay, so updating just works.
 BEGIN, END = '# >>> Parry Trainer mod >>>', '# <<< Parry Trainer mod <<<'
 PATCHES_BLOCK = f'''    {BEGIN}
     # The launcher's Cheats toggle "{LABEL[0]}" (bbport.ini {KEY}): the game notes when an attack can be parried.
     if whole and read_settings(a.settings).get('{KEY}')=='1':
         if online():
-            print('Patches: online play: the Parry Trainer stays off (offline only)')
+            print('Patches: online play: the Parry Visualizer stays off (offline only)')
         else:
             sys.path.insert(0,str(Path(__file__).resolve().parent))
             elf=(a.out/'eboot.elf').read_bytes()
@@ -37,14 +38,14 @@ PATCHES_BLOCK = f'''    {BEGIN}
                 import parry_trainer
                 parry_trainer.check_original(lambda start,end: eboot_bytes(elf,start,end),writes)
                 writes+=parry_trainer.code_writes()
-                names.append('Parry Trainer')
+                names.append('Parry Visualizer')
             except (ImportError,ValueError) as error:
-                print(f'Patches: {{error}}; the Parry Trainer stays off')
+                print(f'Patches: {{error}}; the Parry Visualizer stays off')
     {END}
 '''
 RUN_BLOCK = f'''        {BEGIN}
-        # Its gem is drawn by ReShade, loaded for this game only, and only when patches.py put the trainer in.
-        print('Mod: run.py carries the Parry Trainer mod (its Uninstall.cmd takes it out again)')
+        # Its gem is drawn by ReShade, loaded for this game only, and only when patches.py put the hook in.
+        print('Mod: run.py carries the Parry Visualizer mod (its Uninstall.cmd takes it out again)')
         trainer_dir = PORT / '{FOLDER}'
         trainer_lists = {{'VK_INSTANCE_LAYERS': [n for n in env.get('VK_INSTANCE_LAYERS', '').split(os.pathsep) if n],
                          'VK_ADD_LAYER_PATH': [n for n in env.get('VK_ADD_LAYER_PATH', '').split(os.pathsep) if n]}}
@@ -54,14 +55,14 @@ RUN_BLOCK = f'''        {BEGIN}
             trainer_lists['VK_ADD_LAYER_PATH'] = [n for n in trainer_lists['VK_ADD_LAYER_PATH'] if n != str(trainer_dir)]
         if b'BBPORT-PARRY-01' in (out / 'patches.bin').read_bytes():
             if 'VK_LAYER_reshade' in trainer_lists['VK_INSTANCE_LAYERS']:
-                print('Parry Trainer: another mod already loads ReShade; the gem stays off')
+                print('Parry Visualizer: another mod already loads ReShade; the gem stays off')
             elif not (trainer_dir / 'ReShade64.dll').is_file() or not (trainer_dir / 'parry_trainer.addon64').is_file():
-                print('Parry Trainer: files are missing from the {FOLDER} folder (an antivirus?); run Install.cmd again')
+                print('Parry Visualizer: files are missing from the {FOLDER} folder (an antivirus?); run Install.cmd again')
             else:
                 env['RESHADE_BASE_PATH_OVERRIDE'] = str(trainer_dir)
                 trainer_lists['VK_INSTANCE_LAYERS'].insert(0, 'VK_LAYER_reshade')
                 trainer_lists['VK_ADD_LAYER_PATH'].insert(0, str(trainer_dir))
-                print('Parry Trainer: on')
+                print('Parry Visualizer: on')
         for key, values in trainer_lists.items():
             if values:
                 env[key] = os.pathsep.join(values)
@@ -140,12 +141,16 @@ def patched_exe(exe, add=True):
     old = cheats(code)
     if not old:
         raise Stop('The Cheats list was not found in this version of the launcher.')
-    if any(c[0] == KEY for c in old) == add:
+    has = any(c[0] == KEY for c in old)
+    if has == add and not (add and any(c[0] == KEY and c[1] != LABEL for c in old)):
         return None
     if not all(len(c) == 3 and isinstance(c[1], tuple) and len(c[1]) == 2 and isinstance(c[2], bool) for c in old):
         raise Stop('The Cheats list of this launcher version has a new layout.')
     count = []
-    wanted = old + ((KEY, LABEL, False),) if add else tuple(c for c in old if c[0] != KEY)
+    if add and has:                            # an older version of this mod: its line gets today's name
+        wanted = tuple((KEY, LABEL, c[2]) if c[0] == KEY else c for c in old)
+    else:
+        wanted = old + ((KEY, LABEL, False),) if add else tuple(c for c in old if c[0] != KEY)
     blob = marshal.dumps(with_cheats(code, wanted, count))
     if len(count) != 1:
         raise Stop('The Cheats list was found more than once.')
@@ -179,7 +184,7 @@ def with_block(name, text):
     block, before = PLACES[name]
     text = strip_block(text)
     if KEY in text:
-        raise Stop(f'{name} already has a Parry Trainer of its own.')
+        raise Stop(f'{name} already has a Parry Visualizer of its own.')
     if text.count(before) != 1:
         raise Stop('this bbport version is not one this mod knows (it was made for 1.9.9). Is bbport up to date?')
     text = text.replace(before, block + before)
@@ -256,6 +261,7 @@ def install(port, say):
     new_texts = {name: with_block(name, text) for name, (text, _crlf) in texts.items()}
     program = exe.read_bytes()
     new_program = patched_exe(program)
+    renamed = any(c[0] == KEY for c in cheats(launcher_code(program)))      # our line is there, under the old name
     for name in SCRIPTS:                       # another mod may have brought a file of the same name
         there = port / 'scripts' / name
         if there.is_file() and there.read_bytes() != (here / 'scripts' / name).read_bytes() and not again:
@@ -264,7 +270,8 @@ def install(port, say):
         raise Stop(f'the folder {FOLDER} is already there and is not this mod\'s.')
     folder.mkdir(exist_ok=True)
     if new_program is not None:
-        (folder / 'Bloodborne.original.exe').write_bytes(program)
+        if not renamed:                        # else the original is already kept, and this one is not it
+            (folder / 'Bloodborne.original.exe').write_bytes(program)
         test = port / 'Bloodborne.parry-trainer-test.exe'
         test.write_bytes(new_program)
         try:
@@ -294,7 +301,10 @@ def install(port, say):
     info = json.loads(note.read_text()) if note.is_file() else {}
     if new_program is not None:
         swap(test, exe, folder)
-        info.update(original=sha(program), patched=sha(new_program))
+        if not renamed:
+            info.update(original=sha(program), patched=sha(new_program))
+        elif info.get('patched') == sha(program):  # only our edit in it: Uninstall may still put the original back
+            info['patched'] = sha(new_program)
     note.write_text(json.dumps(info))
     say(f'INSTALLED into {port}')
     say('')

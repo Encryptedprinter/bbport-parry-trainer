@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Parry Trainer for bbport: the ReShade add-on. Each frame it reads, in the game's memory (never writes there):
+// Parry Visualizer for bbport: the ReShade add-on. Each frame it reads, in the game's memory (never writes there):
 //   the locked-on enemy   the lock-on manager [0x553E860]: live candidates from +0x08 (next +0x80), +0x00 the lock-on
 //                         point, +0x88 the character (+0x64 its handle), +0x90 flags (0x20 = the locked-on one)
 //   the parry window      scripts/parry_trainer.py's hook notes the characters that get SpEffect 50 ("can be broken by a
@@ -16,8 +16,8 @@
 #include <cstring>
 #include "reshade.hpp"
 
-extern "C" __declspec(dllexport) const char *NAME = "Parry Trainer";
-extern "C" __declspec(dllexport) const char *DESCRIPTION = "Shows when the locked-on enemy can be parried by a shot (Parry Trainer for bbport).";
+extern "C" __declspec(dllexport) const char *NAME = "Parry Visualizer";
+extern "C" __declspec(dllexport) const char *DESCRIPTION = "Shows when the locked-on enemy can be parried by a shot (Parry Visualizer for bbport).";
 
 namespace
 {

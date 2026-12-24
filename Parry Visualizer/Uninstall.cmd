@@ -1,8 +1,8 @@
 @echo off
 setlocal DisableDelayedExpansion
-title Parry Trainer for bbport: install
+title Parry Visualizer for bbport: uninstall
 if not exist "%~dp0files\install.py" (
-  echo This is still inside the zip. Unpack the whole "Parry Trainer" folder first, then run Install.cmd from there.
+  echo This is still inside the zip. Unpack the whole "Parry Visualizer" folder first, then run Uninstall.cmd from there.
   echo.
   if not defined PT_NOPAUSE pause
   exit /b 1
@@ -60,9 +60,9 @@ goto list
 echo.
 echo bbport: "%BB%"
 echo Working, this takes a few seconds...
-set "LOG=%TEMP%\parry-trainer-install.txt"
+set "LOG=%TEMP%\parry-trainer-uninstall.txt"
 if exist "%LOG%" del "%LOG%"
-start "" /wait "%BB%\Bloodborne.exe" --script "%~dp0files\install.py" install "%BB%" "%LOG%"
+start "" /wait "%BB%\Bloodborne.exe" --script "%~dp0files\install.py" uninstall "%BB%" "%LOG%"
 echo.
 if exist "%LOG%" (chcp 65001 >nul & type "%LOG%") else echo NOT DONE: Bloodborne.exe did not answer. Is an antivirus blocking it?
 echo.

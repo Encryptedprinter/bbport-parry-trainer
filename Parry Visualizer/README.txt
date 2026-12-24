@@ -1,5 +1,5 @@
-PARRY TRAINER for bbport (Bloodborne on PC)   v1.0 beta
-==================================================
+PARRY VISUALIZER for bbport (Bloodborne on PC)   v1.0.1 beta
+============================================================
 
 Lock on to an enemy and a small gem floats over its head:
 
@@ -20,17 +20,20 @@ NEEDS
 INSTALL
 -------
   1. Close the game and bbport.
-  2. Unpack the "Parry Trainer" folder, best into your bbport folder (the one with Bloodborne.exe). Elsewhere works too:
+  2. Unpack the "Parry Visualizer" folder, best into your bbport folder (the one with Bloodborne.exe). Elsewhere works too:
      Install.cmd then looks for bbport by itself and shows you what it found. Press Enter, or copy and paste the right
      folder's address, or drag and drop the folder onto the window.
   3. Double-click Install.cmd in it. It takes a few seconds and tells you when it is done.
      Windows may say "Windows protected your PC", as it does for any small downloaded tool: "More info", "Run anyway".
   4. Open Bloodborne.exe, switch on "Expert view" at the bottom of the side bar, and open "Cheats".
-  5. Tick "Parry Trainer (silent gem over the enemy)" and press PLAY.
+  5. Tick "Parry Visualizer (silent gem over the enemy)" and press PLAY.
 
 AFTER A BBPORT UPDATE the line is gone from the Cheats page: run Install.cmd again.
 
 REMOVE: close the game and double-click Uninstall.cmd.
+
+THIS MOD WAS CALLED "PARRY TRAINER" until December 2026. Do you have that one? Just run Install.cmd: the line on the
+Cheats page gets the new name, your tick and your gem size stay. The files keep the old name, so updating just works.
 
 
 GEM TOO BIG, TOO HIGH, TOO LOW?
@@ -58,9 +61,9 @@ drives, for about 20 seconds. Nothing is opened, kept or sent.
 
 PLEASE NOTE
 -----------
-  * Offline only. The trainer stays off when you play online or in Seamless co-op.
+  * Offline only. It stays off when you play online or in Seamless co-op.
   * The gem only shows while you are locked on.
-  * If another mod already loads ReShade for this game, only one of them can: the trainer then steps aside.
+  * If another mod already loads ReShade for this game, only one of them can: the visualizer then steps aside.
   * It gets along with the Practice Dummy for bbport.
   * bbport checks its own files at every start. The installer enters its two changed files in that list
     (bbport-files.json), so you get no warning about them; bbport's log names this mod at every start instead. Please
